@@ -1,20 +1,26 @@
 package murach.email;
 
+import java.io.*;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
+import jakarta.mail.MessagingException;
+
 import murach.business.User;
 import murach.data.UserDB;
-
-import java.io.IOException;
+import murach.util.MailUtilGmail;
 
 @WebServlet("/emailList")
-public class EmailListServlet extends HttpServlet {
+public class EmailListServlet extends HttpServlet  {
 
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+
         String url = "/index.jsp";
 
         // get current action
@@ -33,11 +39,16 @@ public class EmailListServlet extends HttpServlet {
             String lastName = request.getParameter("lastName");
             String email = request.getParameter("email");
 
+<<<<<<< Updated upstream
             // store data in User object
             User user = new User(firstName, lastName, email);
 
             // validate the parameters
             String message;
+=======
+            String message;
+            User user = new User(firstName, lastName, email);
+>>>>>>> Stashed changes
             if (UserDB.emailExists(user.getEmail())) {
                 message = "This email address already exists.<br>" +
                         "Please enter another email address.";
@@ -48,14 +59,53 @@ public class EmailListServlet extends HttpServlet {
                 url = "/thanks.jsp";
                 UserDB.insert(user);
             }
+
+            // set User object in request object and set URL
             request.setAttribute("user", user);
-            request.setAttribute("message", message);
+            // send email to user
+            String to = email;
+            String from = "vicanssc2@gmail.com";
+            String subject = "Welcome to our email list";
+            String body = "Dear " + firstName + ",\n\n"
+                    + "Thanks for joining our email list. "
+                    + "We'll make sure to send "
+                    + "you announcements about new products "
+                    + "and promotions.\n"
+                    + "Have a great day and thanks again!\n\n"
+                    + "Kelly Slivkoff\n"
+                    + "Mike Murach & Associates";
+            boolean bodyIsHTML = false;
+            try {
+                MailUtilGmail.sendMail(to, from, subject, body,
+                        bodyIsHTML);
+            } catch (MessagingException e) {
+                String errorMessage
+                        = "ERROR: Unable to send email. "
+                        + "Check Tomcat logs for details.<br>"
+                        + "NOTE: You may need to configure your system "
+                        + "as described in chapter 14.<br>"
+                        + "ERROR MESSAGE: " + e.getMessage();
+                request.setAttribute("errorMessage", errorMessage);
+                this.log(
+                        "Unable to send email. \n"
+                                + "Here is the email you tried to send: \n"
+                                + "=====================================\n"
+                                + "TO: " + email + "\n"
+                                + "FROM: " + from + "\n"
+                                + "SUBJECT: " + subject + "\n\n"
+                                + body + "\n\n");
+
+                request.setAttribute("message", message);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         }
+
+        // forward request and response objects to specified URL
         getServletContext()
                 .getRequestDispatcher(url)
                 .forward(request, response);
     }
-
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
