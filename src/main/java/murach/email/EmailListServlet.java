@@ -28,25 +28,44 @@ public class EmailListServlet extends HttpServlet {
             url = "/index.jsp";    // the "join" page
         }
         else if (action.equals("add")) {
-            // get parameters from the request
             String firstName = request.getParameter("firstName");
             String lastName = request.getParameter("lastName");
             String email = request.getParameter("email");
 
-            // store data in User object
             User user = new User(firstName, lastName, email);
-
-            // validate the parameters
             String message;
-            if (UserDB.emailExists(user.getEmail())) {
-                message = "This email address already exists.<br>" +
-                        "Please enter another email address.";
+
+            if (UserDB.emailExists(email)) {
+                message = "This email address already exists.<br>Please enter another email address.";
                 url = "/index.jsp";
-            }
-            else {
+            } else {
                 message = "";
-                url = "/thanks.jsp";
                 UserDB.insert(user);
+
+                // Gửi email chào mừng cho email mới
+                String to = email;
+                String from = System.getenv("MAIL_USER");
+                String subject = "Welcome to our email list";
+                String body = "Dear " + firstName + ",\n\n"
+                        + "Thanks for joining our email list. "
+                        + "We'll make sure to send you announcements about new products "
+                        + "and promotions.\n"
+                        + "Have a great day and thanks again!\n\n"
+                        + "Kelly Slivkoff\n"
+                        + "Mike Murach & Associates";
+                boolean isBodyHTML = false;
+
+                try {
+                    murach.util.MailUtilGmail.sendMail(to, from, subject, body, isBodyHTML);
+                } catch (jakarta.mail.MessagingException e) {
+                    String errorMessage = "ERROR: Unable to send email. "
+                            + "Check Tomcat logs for details.<br>"
+                            + "ERROR MESSAGE: " + e.getMessage();
+                    request.setAttribute("errorMessage", errorMessage);
+                    this.log("Unable to send email to " + to + ": " + e.getMessage());
+                }
+
+                url = "/thanks.jsp";
             }
             request.setAttribute("user", user);
             request.setAttribute("message", message);

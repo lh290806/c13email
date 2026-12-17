@@ -21,6 +21,8 @@
 
     <p>To enter another email address, click on the Back button in your browser or the Return button shown below.</p>
 
+    <p><i>${errorMessage}</i></p>
+
     <form action="emailList" method="post">
         <input type="hidden" name="action" value="join">
         <label>&nbsp;</label>
