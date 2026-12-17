@@ -39,16 +39,10 @@ public class EmailListServlet extends HttpServlet  {
             String lastName = request.getParameter("lastName");
             String email = request.getParameter("email");
 
-<<<<<<< Updated upstream
-            // store data in User object
-            User user = new User(firstName, lastName, email);
-
             // validate the parameters
             String message;
-=======
-            String message;
             User user = new User(firstName, lastName, email);
->>>>>>> Stashed changes
+
             if (UserDB.emailExists(user.getEmail())) {
                 message = "This email address already exists.<br>" +
                         "Please enter another email address.";
